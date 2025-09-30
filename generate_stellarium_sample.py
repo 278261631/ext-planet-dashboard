@@ -129,7 +129,8 @@ def generate_sample_script(df, output_file='stellarium_exoplanets_sample.ssc', n
             ra = row['ra']
             dec = row['dec']
             depth = row['transit_depth_calculated']
-            
+            period = row.get('pl_orbper')
+
             # Get color based on transit depth
             color = get_color_by_depth(depth)
 
@@ -137,8 +138,11 @@ def generate_sample_script(df, output_file='stellarium_exoplanets_sample.ssc', n
             if color is None:
                 continue
 
-            # Format label text
-            label_text = f"{planet_name} ({depth:.2f}%)"
+            # Format label text with depth and period
+            if pd.notna(period):
+                label_text = f"{planet_name} ({depth:.2f}%, P={period:.2f}d)"
+            else:
+                label_text = f"{planet_name} ({depth:.2f}%)"
 
             # Write label command
             f.write(f'LabelMgr.labelEquatorial("{label_text}", ')
